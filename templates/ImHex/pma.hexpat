@@ -1,96 +1,62 @@
 #pragma name "PMA Animation File"
-#pragma description "PMA animation files"
+#pragma description "PMA (Prism3D Model Animation)"
 #pragma category "Game Assets/3D"
-#pragma author "Adyusha"
-#pragma version "1.0"
+#pragma version "1.1"
 #pragma file_extensions pma
 #pragma magic [ 03 00 00 00 ] @ 0x00
 #pragma array_limit 0xFFFFFF
 #pragma pattern_limit 0xFFFFFFF
 
-// ============================================================
-// Data structures
-// ============================================================
+struct PMAheader {
+    le u32 format_version  [[color("FF557F"), name("Version"),          comment("PMA format version")]];
+    le u64 name_token      [[color("C3B882"), name("Name"),             comment("Animation name: 64-bit base-38 token")]];
+    le u16 keys_count      [[color("6A56B3"), name("Keys"),             comment("Number of frames")]];
+    le u16 has_root        [[color("FFAA00"), name("Flags"),            comment("has_root == 2 — Root Motion block present")]];
+    le u32 bones_count     [[color("AAFF7F"), name("Bones"),            comment("Number of bones")]];
+    le float duration      [[color("FFD166"), name("Duration"),         comment("Seconds (keys_count-1) * dt")]];
+    le u32 keys_off        [[color("808080"), name("KEY Offset"),       comment("Start of Frames block")]];
+    le u32 ids_off         [[color("808080"), name("ID Offset"),        comment("Start of Bone IDs block")]];
+    le u32 anim_off        [[color("808080"), name("Transform Offset"), comment("Start of Transforms block")]];
+    le u32 anim_end        [[color("808080"), name("Motion Offset"),    comment("End of Transform = start of Root Motion")]];
+    le u32 eof             [[color("808080"), name("EOF"),              comment("End of file")]];
+};
 
-// Bone transform (56 bytes)
 struct BoneTransform {
-    // 4 unknown u32 values
-    le float unknown_val1 [[color("C3B882"), name("Unknown 1")]];
-    le float unknown_val2 [[color("C3B882"), name("Unknown 2")]];
-    le float unknown_val3 [[color("C3B882"), name("Unknown 3")]];
-    le float unknown_val4 [[color("C3B882"), name("Unknown 4")]];
-    
-    // Rotation quaternion
-    le float rot_x [[color("FF0000"), name("Rotation X")]];
-    le float rot_y [[color("00FF00"), name("Rotation Y")]];
-    le float rot_z [[color("0000FF"), name("Rotation Z")]];
-    le float rot_w [[color("FFFF7F"), name("Rotation W")]];
-    
-    // Position
-    le float pos_x [[color("FF0000"), name("Position X")]];
-    le float pos_y [[color("00FF00"), name("Position Y")]];
-    le float pos_z [[color("0000FF"), name("Position Z")]];
-    
-    // Scale
-    le float scale_x [[color("FF0000"), name("Scale X")]];
-    le float scale_y [[color("00FF00"), name("Scale Y")]];
-    le float scale_z [[color("0000FF"), name("Scale Z")]];
+    le float orientation_w [[color("FF0000"), name("Orientation W")]];
+    le float orientation_x [[color("FF0000"), name("Orientation X")]];
+    le float orientation_y [[color("FF0000"), name("Orientation Y")]];
+    le float orientation_z [[color("FF0000"), name("Orientation Z")]];
+    le float rotation_w    [[color("00FF00"), name("Rotation W")]];
+    le float rotation_x    [[color("00FF00"), name("Rotation X")]];
+    le float rotation_y    [[color("00FF00"), name("Rotation Y")]];
+    le float rotation_z    [[color("00FF00"), name("Rotation Z")]];
+    le float position_x    [[color("0000FF"), name("Position X")]];
+    le float position_y    [[color("0000FF"), name("Position Y")]];
+    le float position_z    [[color("0000FF"), name("Position Z")]];
+    le float scale_x       [[color("00FFFF"), name("Scale X")]];
+    le float scale_y       [[color("00FFFF"), name("Scale Y")]];
+    le float scale_z       [[color("00FFFF"), name("Scale Z")]];
 };
 
-// Animation of a single bone
-struct BoneAnimation {
-    BoneTransform Keyframes[parent.Keys] [[name("Keyframes")]];
+struct FrameRow {
+    BoneTransform bones[parent.header.bones_count] [[name("Bones")]];
 };
 
-// Root motion key (12 bytes)
 struct RootMotionKey {
-    le float x [[color("FF0000"), name("X")]];
-    le float y [[color("00FF00"), name("Y")]];
-    le float z [[color("0000FF"), name("Z")]];
+    le float position_x    [[ name("Position X")]];
+    le float position_y    [[ name("Position Y")]];
+    le float position_z    [[ name("Position Z")]];
 };
 
-// ============================================================
-// Main file structure
-// ============================================================
+struct PMAFile {
+    PMAheader header [[name("Header")]];
+    le float  frame_dt[header.keys_count]  @ header.keys_off [[color("AAFF00"), name("Frames"), comment("Delta time, usually 1/24")]];
+    u8        bone_ids[header.bones_count] @ header.ids_off  [[color("5DF087"), name("Bone IDs"), comment("Bone numbers in the PMG skeleton")]];
+    FrameRow  frames[header.keys_count]    @ header.anim_off [[color("FF9EC4"), name("Transforms"), comment("Main transformations: frame × bone")]];
 
-struct PMA_file {
-    // --- Header ---
-    le u32 FileVersion [[color("FF557F"), name("File Version")]];
-    le u32 unknown1 [[name("Unknown 1")]];
-    le u32 unknown2 [[name("Unknown 2")]];
-    
-    // Number of keys (u16) and root motion presence flag
-    le u16 Keys [[color("AAFF00"), name("Keys Count"), comment("Number of animation keys/frames")]];
-    le u16 HasRootMotion [[color("FFAA00"), name("Has Root Motion"), comment("0 = no root motion block, 2 = root motion block present")]];
-
-    le u32 Bones [[color("AAFF7F"), name("Bones Count"), comment("Number of bones")]];
-    
-    // Time of the last keyframe: (Keys - 1) / 24
-    le float LastKeyTime [[color("FFAA00"), name("Last Key Time"), comment("Time of the last keyframe = (Keys - 1) / 24")]];
-    
-    le u32 StartKEYS [[name("Start KEYS"), comment("Offset to KEYS array")]];
-    le u32 StartID [[color("005500"), name("Start ID"), comment("Offset to IDs array")]];
-    le u32 EndID [[color("00AA00"), name("End ID"), comment("End offset of IDs array")]];
-    le u32 HEXLength [[color("AA55FF"), name("HEX Length"), comment("Offset to root motion block (or end of bone animations)")]];
-    le u32 EndOfFile [[name("End of file"), comment("End of file or additional data pointer")]];
-    
-    // --- Keys array (time stamps) ---
-    le float KeyValues[Keys] @ StartKEYS [[color("55FFFF"), name("KEYS"), comment("Animation keyframe times (usually 1/24 sec each)")]];
-    
-    // --- Bone IDs array ---
-    u8 IDs[Bones] @ StartID [[color("FF55FF"), name("Bone IDs"), comment("Bone identification numbers")]];
-    
-    // --- Bone animations ---
-    BoneAnimation BoneAnimations[Bones] @ EndID [[color("C3B882"), name("Bone Animations")]];
-    
-    // --- Root motion block (only if flag == 2) ---
-    if (HasRootMotion == 2) {
-        RootMotionKey RootMotion[Keys] @ HEXLength [[name("Root Motion"), comment("Global object translation per keyframe")]];
+    if (header.has_root == 2) {
+        RootMotionKey root_motion[header.keys_count] @ header.anim_end [[color("FFD166"), name("Root Motion"), comment("Root Motion - model movement in the world")]];
     }
 };
 
-// ============================================================
-// Entry point
-// ============================================================
-
-PMA_file PMAStructure @ 0x00;
+PMAFile PMA @ 0x00;
