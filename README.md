@@ -5,7 +5,7 @@
 | №   | Format        |   Hexinator  | 010 Editor  | ImHex |  Progress   | Description | Functioning |
 | :----- | :--------- | :----------- | :---------- | :---------- | :----------: |:---------- | :----------: |
 | 1   | .lnd        | [lnd.grammar](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/hexinator/lnd.grammar) | ... | [lnd.hexpat](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/ImHex/lnd.hexpat) |  100%  |  Location  | :heavy_check_mark: |
-| 2   | .pmd       | ... | ... | ... |  0%  |  Model Descriptor  | :x: |
+| 2   | .pmd       | ... | ... |   [pmd.hexpat](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/ImHex/pmd.hexpat) |  100%  |  Model Descriptor  | :x: |
 | 3   | .pmg       | ... | ... | ... |  0%  |  Model Geometry  | :x: |
 | 4   | .pmc        | [pmc.grammar](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/hexinator/pmc.grammar)  | ... | ... |  30%  |  Model Collision  | :heavy_check_mark:* |
 | 5   | .pma        | [pma.grammar](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/hexinator/pma.grammar)  | ... |  [pma.hexpat](https://github.com/AdsZero/Prism3D-File-Formats-HU2010-/tree/main/templates/ImHex/pma.hexpat)  |  100%  |  Model Animation  | :heavy_check_mark: |
